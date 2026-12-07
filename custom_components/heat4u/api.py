@@ -67,8 +67,11 @@ class Heat4UClient:
             ) as response:
                 status = response.status
                 if status < 200 or status >= 300:
-                    if writes_device and (status == 408 or status >= 500):
-                        raise ApiError("unknown_result", status=status)
+                    if status == 408 or status >= 500:
+                        raise ApiError(
+                            "unknown_result" if writes_device else "cannot_connect",
+                            status=status,
+                        )
                     raise ApiError("request_rejected", status=status)
                 data = await response.json(content_type=None)
         except (ClientError, TimeoutError, ValueError) as err:

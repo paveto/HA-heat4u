@@ -5,7 +5,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
+from .actions import supported_on_device
+from .const import BOOST_PRESET_TEMPERATURES, CONF_HEATING_BOOST_MINUTES, DOMAIN
+from .entity import Heat4UControlEntity
 from .runtime import Heat4UConfigEntry, action_errors
 
 
@@ -14,8 +16,17 @@ async def async_setup_entry(
     entry: Heat4UConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the three stable button positions for this device."""
-    async_add_entities(Heat4UButton(entry, position) for position in (1, 2, 3))
+    """Add the existing slot buttons and explicit boost buttons."""
+    mode = entry.runtime_data.actions.integration_mode
+    entities: list[ButtonEntity] = [
+        Heat4UButton(entry, position) for position in (1, 2, 3)
+    ]
+    entities.extend(
+        Heat4UBoostButton(entry, operation)
+        for operation in BOOST_PRESET_TEMPERATURES
+        if supported_on_device(operation, mode)
+    )
+    async_add_entities(entities)
 
 
 class Heat4UButton(ButtonEntity):
@@ -28,7 +39,7 @@ class Heat4UButton(ButtonEntity):
         """Bind the button to a device and position."""
         self._entry = entry
         self._position = position
-        device_id = entry.runtime_data.device_id
+        device_id = entry.runtime_data.actions.device_id
         self._attr_unique_id = f"{device_id}_{position}"
         self._attr_translation_key = f"quick_action_{position}"
         self._attr_device_info = DeviceInfo(
@@ -38,6 +49,29 @@ class Heat4UButton(ButtonEntity):
     async def async_press(self) -> None:
         """Read the current slot and send the configured action."""
         async with action_errors(self.hass, self._entry):
-            await self._entry.runtime_data.run_button(
+            await self._entry.runtime_data.actions.run_button(
                 self._position, self._entry.options
             )
+
+
+class Heat4UBoostButton(Heat4UControlEntity, ButtonEntity):
+    """Start a temporary boost using the integration's explicit preset."""
+
+    @property
+    def available(self) -> bool:
+        """A boost needs both a controller setpoint and a configured preset."""
+        return (
+            super().available
+            and BOOST_PRESET_TEMPERATURES[self.operation] in self._entry.options
+        )
+
+    async def async_press(self) -> None:
+        """Start the configured boost with its preset target and duration."""
+        options = self._entry.options
+        temperature = options.get(BOOST_PRESET_TEMPERATURES[self.operation])
+        parameters = {"targetTemperature": temperature}
+        if self.operation == "heatingBoost":
+            parameters["durationSeconds"] = (
+                options.get(CONF_HEATING_BOOST_MINUTES, 240) * 60
+            )
+        await self.async_run(parameters)

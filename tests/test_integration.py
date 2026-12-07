@@ -1,6 +1,7 @@
 """Integration smoke tests against Home Assistant and a local Heat4U API."""
 
 import unittest
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -11,8 +12,10 @@ from homeassistant.bootstrap import async_load_base_functionality
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_get_all_descriptions
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 from custom_components.heat4u import api
 
@@ -36,6 +39,12 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
         self.reject_refresh = False
         self.write_status = 200
         self.writes = []
+        self.controls_online = True
+        self.runner_online = True
+        self.silent_mode = False
+        self.live_temperature = 20.0
+        self.live_mode = "auto"
+        self.boosts = {}
         server = web.Application()
         server.router.add_route("*", "/api/{path:.*}", self.respond)
         self.runner = web.AppRunner(server)
@@ -133,21 +142,37 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
                     ],
                 }
             )
+        if path == "/api/schedule/runner":
+            return (
+                web.json_response(
+                    {"ok": True, "runner": {"temporaryBoosts": self.boosts}}
+                )
+                if self.runner_online
+                else web.json_response({"ok": False}, status=503)
+            )
         if path == "/api/controls":
+            if not self.controls_online:
+                return web.json_response({"ok": False}, status=503)
             if self.change_during_read:
                 self.revision += 1
             return web.json_response(
                 {
                     "ok": True,
                     "controls": {
-                        "heatingSetpoint": control(number=20.0),
-                        "operationMode": control(raw="auto"),
+                        "heatingSetpoint": control(number=self.live_temperature),
+                        "operationMode": control(raw=self.live_mode),
+                        "silentMode": control(boolean=self.silent_mode),
                         "holidayMode": control(boolean=False),
                     },
                 }
             )
         if path.startswith("/api/control/") or path == "/api/temporary-boost":
-            self.writes.append((path, await request.json()))
+            body = await request.json()
+            self.writes.append((path, body))
+            if self.write_status == 200 and path == "/api/control/heatingSetpoint":
+                self.live_temperature = body["value"]
+            if self.write_status == 200 and path == "/api/control/operationMode":
+                self.live_mode = body["value"]
             return web.json_response(
                 {"ok": self.write_status == 200}, status=self.write_status
             )
@@ -190,10 +215,9 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
         entry = await self.add_device()
         descriptions = await async_get_all_descriptions(self.hass)
         self.assertIn("operation", descriptions["heat4u"]["run_action"]["fields"])
-        buttons = sorted(self.hass.states.async_entity_ids("button"))
-        self.assertEqual(len(buttons), 3)
+        button = self.entity_id("button", "1")
         await self.hass.services.async_call(
-            "button", "press", {"entity_id": buttons[0]}, blocking=True
+            "button", "press", {"entity_id": button}, blocking=True
         )
         self.assertEqual(
             self.writes[-1], ("/api/control/heatingSetpoint", {"value": 21.5})
@@ -229,13 +253,85 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
             self.writes[-1], ("/api/control/operationMode", {"value": "off"})
         )
 
+    def entity_id(self, platform, control_id):
+        """Look up the entity without depending on the HA display language."""
+        entity_id = er.async_get(self.hass).async_get_entity_id(
+            platform, "heat4u", f"{PUMP}_{control_id}"
+        )
+        self.assertIsNotNone(entity_id)
+        return entity_id
+
+    async def test_switch_uses_readback_and_recovers_from_offline_state(self):
+        entry = await self.add_device()
+        entity_id = self.entity_id("switch", "silentMode")
+        self.assertEqual(self.hass.states.get(entity_id).state, "off")
+        await self.hass.services.async_call(
+            "switch", "turn_on", {"entity_id": entity_id}, blocking=True
+        )
+        self.assertEqual(self.writes[-1], ("/api/control/silentMode", {"value": True}))
+        # Accepted command, but the simulated pump has not applied it yet.
+        self.assertEqual(self.hass.states.get(entity_id).state, "off")
+        self.silent_mode = True
+        await entry.runtime_data.coordinator.async_refresh()
+        self.assertEqual(self.hass.states.get(entity_id).state, "on")
+        self.controls_online = False
+        await entry.runtime_data.coordinator.async_refresh()
+        self.assertEqual(self.hass.states.get(entity_id).state, "unavailable")
+        self.silent_mode = False
+        self.controls_online = True
+        await entry.runtime_data.coordinator.async_refresh()
+        self.assertEqual(self.hass.states.get(entity_id).state, "off")
+
+    async def test_native_mode_temperature_and_boost_status_are_independent_of_slots(
+        self,
+    ):
+        entry = await self.add_device()
+        select_id = self.entity_id("select", "operationMode")
+        number_id = self.entity_id("number", "heatingSetpoint")
+        boost_id = self.entity_id("binary_sensor", "heatingBoost_status")
+        self.assertEqual(self.hass.states.get(select_id).state, "auto")
+        self.assertEqual(self.hass.states.get(boost_id).state, "off")
+        await self.hass.services.async_call(
+            "select",
+            "select_option",
+            {"entity_id": select_id, "option": "heatpumponly"},
+            blocking=True,
+        )
+        self.assertEqual(
+            self.writes[-1], ("/api/control/operationMode", {"value": "heatpumponly"})
+        )
+        await self.hass.services.async_call(
+            "number", "set_value", {"entity_id": number_id, "value": 21}, blocking=True
+        )
+        self.assertEqual(
+            self.writes[-1], ("/api/control/heatingSetpoint", {"value": 21.0})
+        )
+        self.boosts["heating"] = {
+            "boostTarget": 21.0,
+            "expiresAt": (dt_util.utcnow() + timedelta(hours=2)).isoformat(),
+        }
+        await entry.runtime_data.coordinator.async_refresh()
+        self.assertEqual(self.hass.states.get(select_id).state, "heatpumponly")
+        self.assertEqual(float(self.hass.states.get(number_id).state), 21.0)
+        self.assertEqual(self.hass.states.get(boost_id).state, "on")
+        self.runner_online = False
+        await entry.runtime_data.coordinator.async_refresh()
+        self.assertEqual(self.hass.states.get(boost_id).state, "unavailable")
+        self.assertEqual(float(self.hass.states.get(number_id).state), 21.0)
+
     async def test_holiday_options_can_start_the_saved_button(self):
         entry = await self.add_device()
         with self.assertRaises(ServiceValidationError):
             await self.call("run_button", entry, button=3)
         options = await self.hass.config_entries.options.async_init(entry.entry_id)
         result = await self.hass.config_entries.options.async_configure(
-            options["flow_id"], {"holiday_hours": 48, "holiday_delta_c": 2.5}
+            options["flow_id"],
+            {
+                "holiday_hours": 48,
+                "holiday_delta_c": 2.5,
+                "heating_boost_temperature": 22.0,
+                "heating_boost_minutes": 120,
+            },
         )
         self.assertEqual(result["type"], FlowResultType.CREATE_ENTRY)
         await self.hass.async_block_till_done()
@@ -244,6 +340,21 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(path, "/api/control/holidayMode")
         self.assertTrue(data["value"]["enabled"])
         self.assertEqual(data["value"]["deltaC"], 2.5)
+        boost = self.entity_id("button", "heatingBoost")
+        await self.hass.services.async_call(
+            "button", "press", {"entity_id": boost}, blocking=True
+        )
+        self.assertEqual(
+            self.writes[-1],
+            (
+                "/api/temporary-boost",
+                {
+                    "kind": "heating",
+                    "targetTemperature": 22,
+                    "durationSeconds": 7200,
+                },
+            ),
+        )
 
     async def test_profile_conflict_and_unknown_write_are_not_retried(self):
         entry = await self.add_device()
@@ -260,7 +371,7 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
     async def test_expired_session_starts_reauth(self):
         entry = await self.add_device()
         self.reject_refresh = True
-        entry.runtime_data.client._access_until = 0
+        entry.runtime_data.actions.client._access_until = 0
         with self.assertRaises(HomeAssistantError):
             await self.call("run_button", entry, button=1)
         await self.hass.async_block_till_done()

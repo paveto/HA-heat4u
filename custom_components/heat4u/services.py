@@ -56,7 +56,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def run_button(call: ServiceCall) -> None:
         entry = get_entry(call)
         async with action_errors(hass, entry):
-            await entry.runtime_data.run_button(
+            await entry.runtime_data.actions.run_button(
                 call.data["button"], entry.options, confirm_off=call.data["confirm_off"]
             )
 
@@ -72,7 +72,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         if "duration_minutes" in call.data:
             parameters["durationSeconds"] = call.data["duration_minutes"] * 60
         async with action_errors(hass, entry):
-            await entry.runtime_data.run_action(
+            await entry.runtime_data.actions.run_action(
                 call.data["operation"], parameters, entry.options
             )
 

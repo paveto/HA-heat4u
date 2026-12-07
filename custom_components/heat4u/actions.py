@@ -34,11 +34,11 @@ SWITCHES = frozenset(
     }
 )
 MODES = {
-    "operationMode": {"off", "auto", "heatpumponly", "bivalenceonly", "cooling"},
-    "regulationMode": {"acondtherm", "ekviterm", "standard"},
-    "acFanSpeed": {"auto", "low", "medium", "high", "turbo"},
+    "operationMode": ("off", "auto", "heatpumponly", "bivalenceonly", "cooling"),
+    "regulationMode": ("acondtherm", "ekviterm", "standard"),
+    "acFanSpeed": ("auto", "low", "medium", "high", "turbo"),
 }
-AC_MODES = {"off", "auto", "heatpumponly", "cooling"}
+AC_MODES = ("off", "auto", "heatpumponly", "cooling")
 AC_ONLY = frozenset(
     {
         "acPower",
@@ -109,21 +109,25 @@ def _holiday_payload(
     return {"enabled": True, "returnAt": return_at.isoformat(), "deltaC": delta}
 
 
+def _ac_power(controls: Mapping[str, Any]) -> bool:
+    state = _control(controls, "operationMode")
+    reported = state.get("bool")
+    if type(reported) is bool:
+        return reported
+    raw = str(state.get("raw") or "").strip().lower()
+    if raw in (*AC_MODES, "heating", "drying", "dry", "fan"):
+        return raw != "off"
+    raise ApiError("unavailable")
+
+
 def _switch_target(
     parameters: Mapping[str, Any], controls: Mapping[str, Any], key: str
 ) -> bool:
     mode = parameters.get("mode")
     if mode == "toggle":
-        if key == "acPower":
-            state = _control(controls, "operationMode")
-            reported = state.get("bool")
-            if type(reported) is bool:
-                return not reported
-            raw = str(state.get("raw") or "").strip().lower()
-            if raw in AC_MODES | {"heating", "drying", "dry", "fan"}:
-                return raw == "off"
-            raise ApiError("unavailable")
-        return not _boolean(controls, key)
+        return not (
+            _ac_power(controls) if key == "acPower" else _boolean(controls, key)
+        )
     if mode not in ("on", "off"):
         raise ApiError("invalid_parameters")
     return mode == "on"
@@ -150,7 +154,7 @@ def _control_write(
     parameters: Mapping[str, Any],
     controls: Mapping[str, Any],
     options: Mapping[str, Any],
-    is_ac: bool,
+    integration_mode: str,
 ) -> tuple[str, Any]:
     if operation in TEMPERATURES:
         return (
@@ -163,7 +167,7 @@ def _control_write(
             raise ApiError("invalid_parameters")
         return operation, enabled
     if operation in MODES:
-        modes = AC_MODES if operation == "operationMode" and is_ac else MODES[operation]
+        modes = mode_options(operation, integration_mode)
         value = parameters.get("value")
         if not isinstance(value, str) or value not in modes:
             raise ApiError("invalid_parameters")
@@ -211,6 +215,62 @@ def _boost_write(
     }
 
 
+def supported_on_device(operation: str, integration_mode: str) -> bool:
+    """Check whether the operation applies to the device type."""
+    return (
+        operation in AC_ACTIONS
+        if integration_mode == "connectlife"
+        else operation not in AC_ONLY
+    )
+
+
+def mode_options(operation: str, integration_mode: str) -> tuple[str, ...]:
+    """Return mode choices in the same order as in Heat4U."""
+    if operation == "operationMode" and integration_mode == "connectlife":
+        return AC_MODES
+    return MODES[operation]
+
+
+def control_state(
+    operation: str, snapshot: Mapping[str, Any]
+) -> bool | float | str | None:
+    """Return only a device-reported state for a supported operation."""
+    controls = snapshot.get("controls")
+    if not isinstance(controls, dict):
+        return None
+    if (
+        operation in DHW_ACTIONS
+        and (snapshot.get("capabilities") or {}).get("dhwInstalled") is False
+    ):
+        return None
+    try:
+        if operation == "acPower":
+            return _ac_power(controls)
+        if operation == "antiSepsis":
+            # The start command is a pulse, not the current cycle state.
+            return _boolean(controls, "antiSepsisRunning")
+        key = {
+            "fireplace": "fireplaceMode",
+            "holiday": "holidayMode",
+            "acSetpoint": "heatingSetpoint",
+        }.get(operation, BOOST_CONTROLS.get(operation, operation))
+        if operation in MODES:
+            state = _control(controls, key)
+            options = mode_options(operation, snapshot.get("integration_mode", ""))
+            value = str(state.get("raw") or "").strip().lower()
+            return value if value in options else None
+        if operation in TEMPERATURES or operation in BOOST_CONTROLS:
+            value = _control(controls, key).get("number")
+            return (
+                float(value)
+                if type(value) in (int, float) and math.isfinite(value)
+                else None
+            )
+        return _boolean(controls, key)
+    except ApiError:
+        return None
+
+
 def plan_write(
     operation: str,
     parameters: Mapping[str, Any],
@@ -223,8 +283,8 @@ def plan_write(
     controls = snapshot.get("controls")
     if not isinstance(controls, dict):
         raise ApiError("invalid_response")
-    is_ac = snapshot.get("integration_mode") == "connectlife"
-    if (is_ac and operation not in AC_ACTIONS) or (not is_ac and operation in AC_ONLY):
+    integration_mode = snapshot.get("integration_mode", "")
+    if not supported_on_device(operation, integration_mode):
         raise ApiError("unavailable")
     if (
         operation in DHW_ACTIONS
@@ -233,7 +293,9 @@ def plan_write(
         raise ApiError("unavailable")
     if operation in BOOST_CONTROLS:
         return _boost_write(operation, parameters, controls)
-    key, value = _control_write(operation, parameters, controls, options, is_ac)
+    key, value = _control_write(
+        operation, parameters, controls, options, integration_mode
+    )
     _control(controls, "operationMode" if key == "acPower" else key)
     return f"/api/control/{key}", {"value": value}
 
@@ -278,6 +340,26 @@ class DeviceActions:
         path = "/api/controls?refresh=1" if operation == "acPower" else "/api/controls"
         controls = await self.client.read(path, device_id=self.device_id)
         return {**controls, "integration_mode": self.integration_mode}
+
+    async def read_status(self) -> dict[str, Any]:
+        """Get a snapshot and boost status without interleaving with a write."""
+        async with self._lock:
+            snapshot = await self._read_controls("")
+            if not isinstance(snapshot.get("controls"), dict):
+                raise ApiError("invalid_response")
+            if self.integration_mode != "connectlife":
+                try:
+                    state = await self.client.read(
+                        "/api/schedule/runner", device_id=self.device_id
+                    )
+                except ApiError as err:
+                    if err.code == "reauth_required":
+                        raise
+                else:
+                    runner = state.get("runner")
+                    if isinstance(runner, dict):
+                        snapshot["temporary_boosts"] = runner.get("temporaryBoosts")
+            return snapshot
 
     async def run_button(
         self,

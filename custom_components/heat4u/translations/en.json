@@ -36,11 +36,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Holiday preset",
-        "description": "Used when starting holiday mode from a button. Set zero hours to disable automatic start.",
+        "title": "Control presets",
+        "description": "Set a holiday duration and optional target temperatures for the dashboard boost buttons. Zero holiday hours disables starting holiday mode from a switch or button.",
         "data": {
           "holiday_hours": "Hours until return",
-          "holiday_delta_c": "Temperature setback (°C)"
+          "holiday_delta_c": "Temperature setback (°C)",
+          "heating_boost_temperature": "Heating boost setpoint (°C)",
+          "heating_boost_minutes": "Heating boost duration (minutes)",
+          "dhw_boost_temperature": "Hot water boost setpoint (°C)"
         }
       }
     }
@@ -55,6 +58,108 @@
       },
       "quick_action_3": {
         "name": "Action button 3"
+      },
+      "heatingBoost": {
+        "name": "Heating boost"
+      },
+      "dhwBoost": {
+        "name": "Hot water boost"
+      }
+    },
+    "switch": {
+      "fireplace": {
+        "name": "Fireplace mode"
+      },
+      "holiday": {
+        "name": "Holiday mode"
+      },
+      "antiSepsis": {
+        "name": "Hygiene cycle"
+      },
+      "acPower": {
+        "name": "AC power"
+      },
+      "silentMode": {
+        "name": "Quiet mode"
+      },
+      "winterSeasonEnabled": {
+        "name": "Winter mode"
+      },
+      "hdoDisableDhwHeating": {
+        "name": "Block hot water heating (HDO)"
+      },
+      "hdoDisableHeating": {
+        "name": "Block space heating (HDO)"
+      },
+      "hdoDisableBivalence": {
+        "name": "Block auxiliary heating (HDO)"
+      },
+      "acQuickCooling": {
+        "name": "AC quick cooling"
+      },
+      "acEcoMode": {
+        "name": "AC eco mode"
+      },
+      "acVerticalSwing": {
+        "name": "AC vertical swing"
+      },
+      "acHorizontalSwing": {
+        "name": "AC horizontal swing"
+      }
+    },
+    "select": {
+      "operationMode": {
+        "name": "Operating mode",
+        "state": {
+          "off": "Off",
+          "auto": "Automatic",
+          "heatpumponly": "Heat pump only",
+          "bivalenceonly": "Auxiliary heating only",
+          "cooling": "Cooling"
+        }
+      },
+      "regulationMode": {
+        "name": "Regulation mode",
+        "state": {
+          "acondtherm": "AcondTherm",
+          "ekviterm": "Weather compensation",
+          "standard": "Standard"
+        }
+      },
+      "acFanSpeed": {
+        "name": "AC fan speed",
+        "state": {
+          "auto": "Automatic",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "turbo": "Turbo"
+        }
+      }
+    },
+    "number": {
+      "heatingSetpoint": {
+        "name": "Circuit I setpoint"
+      },
+      "heatingCircuit2Setpoint": {
+        "name": "Circuit II setpoint"
+      },
+      "dhwSetpoint": {
+        "name": "Hot water setpoint"
+      },
+      "seasonEndTemp": {
+        "name": "Season end temperature"
+      },
+      "acSetpoint": {
+        "name": "AC setpoint"
+      }
+    },
+    "binary_sensor": {
+      "heatingBoost_status": {
+        "name": "Heating boost active"
+      },
+      "dhwBoost_status": {
+        "name": "Hot water boost active"
       }
     }
   },

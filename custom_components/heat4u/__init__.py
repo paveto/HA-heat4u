@@ -10,11 +10,18 @@ from homeassistant.helpers.typing import ConfigType
 from .actions import DeviceActions
 from .api import ApiError, Heat4UClient
 from .const import CONF_REFRESH_TOKEN, DOMAIN
-from .runtime import Heat4UConfigEntry
+from .coordinator import ControlsCoordinator
+from .runtime import Heat4UConfigEntry, Runtime
 from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = (Platform.BUTTON,)
+PLATFORMS = (
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SWITCH,
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -41,13 +48,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: Heat4UConfigEntry) -> bo
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN, translation_key="device_access_lost"
         )
-    entry.runtime_data = DeviceActions(
-        client, device_id, devices[device_id].integration_mode
-    )
+    actions = DeviceActions(client, device_id, devices[device_id].integration_mode)
+    coordinator = ControlsCoordinator(hass, entry, actions)
+    entry.runtime_data = Runtime(actions, coordinator)
+    await coordinator.async_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: Heat4UConfigEntry) -> bool:
-    """Unload this device's buttons."""
+    """Unload this device's entities."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

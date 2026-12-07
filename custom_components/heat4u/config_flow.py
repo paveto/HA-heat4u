@@ -16,9 +16,12 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .actions import BOOST_CONTROLS, TEMPERATURES
 from .api import ApiError, Device, Heat4UClient
 from .const import (
+    BOOST_PRESET_TEMPERATURES,
     CONF_ACCOUNT_ID,
+    CONF_HEATING_BOOST_MINUTES,
     CONF_HOLIDAY_DELTA,
     CONF_HOLIDAY_HOURS,
     CONF_REFRESH_TOKEN,
@@ -163,6 +166,25 @@ class Heat4UOptionsFlow(config_entries.OptionsFlowWithReload):
             step_id="init",
             data_schema=vol.Schema(
                 {
+                    **{
+                        vol.Optional(
+                            field,
+                            description={"suggested_value": options[field]}
+                            if field in options
+                            else None,
+                        ): vol.All(
+                            vol.Coerce(float),
+                            vol.Range(
+                                min=TEMPERATURES[BOOST_CONTROLS[operation]][0],
+                                max=TEMPERATURES[BOOST_CONTROLS[operation]][1],
+                            ),
+                        )
+                        for operation, field in BOOST_PRESET_TEMPERATURES.items()
+                    },
+                    vol.Required(
+                        CONF_HEATING_BOOST_MINUTES,
+                        default=options.get(CONF_HEATING_BOOST_MINUTES, 240),
+                    ): vol.In(list(range(15, 1441, 15))),
                     vol.Required(
                         CONF_HOLIDAY_HOURS, default=options.get(CONF_HOLIDAY_HOURS, 0)
                     ): vol.All(vol.Coerce(int), vol.Range(min=0, max=8760)),

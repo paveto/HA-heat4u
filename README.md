@@ -14,6 +14,21 @@ V Home Assistantu otevřete **Nastavení → Zařízení a služby → Přidat i
 
 Home Assistant uchovává obnovovací token ve svém úložišti konfigurace. Heslo se použije pouze při přihlášení. Po vypršení nebo odvolání relace Home Assistant vyžádá nové přihlášení.
 
+## Ovládání a stav zařízení
+
+V **Nastavení → Zařízení a služby → Heat4U → zařízení** najdete ovládací prvky nezávislé na akčních tlačítkách v aplikaci. Na dashboard si přidejte ty, které používáte. Po aktualizaci integrace v HACS a restartu Home Assistantu se přidají ke stávajícím entitám.
+
+| Entita | Co umožňuje |
+| --- | --- |
+| Přepínač | Zapnout a vypnout krbovky, dovolenou, tichý chod, zimní režim, funkce HDO nebo napájení klimatizace. Antisepse ukazuje probíhající cyklus a umožňuje ho spustit nebo ukončit, pokud zařízení hlásí jeho stav. |
+| Výběr | Zobrazit a změnit režim provozu, regulaci nebo rychlost ventilátoru. Volba `off` v režimu provozu vypne zařízení. |
+| Číslo | Zobrazit a nastavit cílové teploty topných okruhů, TUV, klimatizace a konce sezóny podle zařízení. |
+| Tlačítko boostu a indikátor | Spustit topný boost nebo boost TUV podle předvolby integrace. Samostatný stav ukazuje, jestli Heat4U hlásí aktivní boost. |
+
+Stavy se čtou z Heat4U přibližně každých 90 sekund a obnovují se také po zápisu. Tím se projeví i změny provedené v aplikaci. Pokud Heat4U stav dané funkce nehlásí, entita se zobrazí jako nedostupná. U boostu a dovolené nastavte předvolbu v možnostech integrace nebo předejte parametry při přímém volání operace.
+
+Přepínače můžete přidat také přes HomeKit Bridge. [Podporované entity HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/#supported-integrations)
+
 ## Ovládání
 
 ### Uložená akční tlačítka

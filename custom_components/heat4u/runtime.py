@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -10,8 +11,18 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from .actions import DeviceActions
 from .api import ApiError
 from .const import DOMAIN
+from .coordinator import ControlsCoordinator
 
-type Heat4UConfigEntry = ConfigEntry[DeviceActions]
+
+@dataclass(frozen=True)
+class Runtime:
+    """Actions and the shared observed state for a device."""
+
+    actions: DeviceActions
+    coordinator: ControlsCoordinator
+
+
+type Heat4UConfigEntry = ConfigEntry[Runtime]
 
 
 @asynccontextmanager
@@ -30,3 +41,5 @@ async def action_errors(
             else ServiceValidationError
         )
         raise error_class(translation_domain=DOMAIN, translation_key=err.code) from err
+    else:
+        await entry.runtime_data.coordinator.async_request_refresh()

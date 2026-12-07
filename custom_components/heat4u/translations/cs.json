@@ -36,11 +36,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Předvolba dovolené",
-        "description": "Použije se při spuštění dovolené tlačítkem. Nula hodin vypne automatické spuštění.",
+        "title": "Předvolby ovládání",
+        "description": "Nastavte dobu dovolené a případně cílové teploty pro tlačítka boostu. Nula hodin vypne spuštění dovolené přepínačem nebo tlačítkem.",
         "data": {
           "holiday_hours": "Počet hodin do návratu",
-          "holiday_delta_c": "Útlum teploty (°C)"
+          "holiday_delta_c": "Útlum teploty (°C)",
+          "heating_boost_temperature": "Cílová teplota topného boostu (°C)",
+          "heating_boost_minutes": "Délka topného boostu (minuty)",
+          "dhw_boost_temperature": "Cílová teplota boostu TUV (°C)"
         }
       }
     }
@@ -55,6 +58,108 @@
       },
       "quick_action_3": {
         "name": "Akční tlačítko 3"
+      },
+      "heatingBoost": {
+        "name": "Boost vytápění"
+      },
+      "dhwBoost": {
+        "name": "Boost TUV"
+      }
+    },
+    "switch": {
+      "fireplace": {
+        "name": "Krbovky"
+      },
+      "holiday": {
+        "name": "Dovolená"
+      },
+      "antiSepsis": {
+        "name": "Antisepse"
+      },
+      "acPower": {
+        "name": "Zapnutí klimatizace"
+      },
+      "silentMode": {
+        "name": "Tichý chod"
+      },
+      "winterSeasonEnabled": {
+        "name": "Zimní režim"
+      },
+      "hdoDisableDhwHeating": {
+        "name": "Blokace ohřevu TUV (HDO)"
+      },
+      "hdoDisableHeating": {
+        "name": "Blokace vytápění (HDO)"
+      },
+      "hdoDisableBivalence": {
+        "name": "Blokace bivalence (HDO)"
+      },
+      "acQuickCooling": {
+        "name": "Rychlé chlazení"
+      },
+      "acEcoMode": {
+        "name": "Úsporný režim klimatizace"
+      },
+      "acVerticalSwing": {
+        "name": "Svislé natáčení lamely"
+      },
+      "acHorizontalSwing": {
+        "name": "Vodorovné natáčení lamely"
+      }
+    },
+    "select": {
+      "operationMode": {
+        "name": "Režim provozu",
+        "state": {
+          "off": "Vypnuto",
+          "auto": "Automaticky",
+          "heatpumponly": "Pouze tepelné čerpadlo",
+          "bivalenceonly": "Pouze bivalence",
+          "cooling": "Chlazení"
+        }
+      },
+      "regulationMode": {
+        "name": "Režim regulace",
+        "state": {
+          "acondtherm": "AcondTherm",
+          "ekviterm": "Ekvitermní regulace",
+          "standard": "Standard"
+        }
+      },
+      "acFanSpeed": {
+        "name": "Rychlost ventilátoru klimatizace",
+        "state": {
+          "auto": "Automaticky",
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká",
+          "turbo": "Turbo"
+        }
+      }
+    },
+    "number": {
+      "heatingSetpoint": {
+        "name": "Cílová teplota I. okruhu"
+      },
+      "heatingCircuit2Setpoint": {
+        "name": "Cílová teplota II. okruhu"
+      },
+      "dhwSetpoint": {
+        "name": "Cílová teplota TUV"
+      },
+      "seasonEndTemp": {
+        "name": "Teplota konce sezóny"
+      },
+      "acSetpoint": {
+        "name": "Cílová teplota klimatizace"
+      }
+    },
+    "binary_sensor": {
+      "heatingBoost_status": {
+        "name": "Topný boost aktivní"
+      },
+      "dhwBoost_status": {
+        "name": "Boost TUV aktivní"
       }
     }
   },
