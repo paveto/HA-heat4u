@@ -4,6 +4,9 @@ Integrace načte zařízení z vašeho účtu Heat4U a přidá tři tlačítka. 
 
 ## Instalace
 
+Integrace vyžaduje Home Assistant 2026.1 nebo novější.
+
+
 - **HACS.** V HACS přidejte `https://github.com/paveto/HA-heat4u` jako vlastní repozitář v kategorii **Integration**, stáhněte Heat4U a restartujte Home Assistant. [Přidání vlastního repozitáře](https://www.hacs.dev/docs/faq/custom_repositories/)
 - **Ručně.** Zkopírujte adresář `custom_components/heat4u` do `/config/custom_components/` a restartujte Home Assistant.
 

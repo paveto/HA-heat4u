@@ -67,7 +67,7 @@ class TestHeat4U(unittest.IsolatedAsyncioTestCase):
         self.hass = HomeAssistant(config.name)
         self.hass.config_entries = config_entries.ConfigEntries(self.hass, {})
         loader.async_setup(self.hass)
-        self.assertTrue(await async_load_base_functionality(self.hass))
+        await async_load_base_functionality(self.hass)
         self.addAsyncCleanup(self.hass.async_stop, force=True)
         self.assertTrue(await async_setup_component(self.hass, "heat4u", {}))
 
