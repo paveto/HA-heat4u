@@ -1,0 +1,218 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Přihlášení do Heat4U",
+        "data": {
+          "email": "E-mail Heat4U",
+          "password": "Heslo Heat4U"
+        }
+      },
+      "device": {
+        "title": "Vyberte zařízení",
+        "data": {
+          "device_id": "Zařízení"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Obnovte přihlášení do Heat4U",
+        "data": {
+          "email": "E-mail Heat4U",
+          "password": "Heslo Heat4U"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Neplatné přihlašovací údaje nebo neověřený e-mail Heat4U.",
+      "cannot_connect": "Heat4U je nedostupné. Zkuste to později.",
+      "wrong_account": "Přihlaste se původním účtem Heat4U.",
+      "device_access_lost": "Tento účet už nemůže ovládat vybrané zařízení."
+    },
+    "abort": {
+      "already_configured": "Toto zařízení Heat4U je už nastavené.",
+      "no_devices": "Účet nemá spárované zařízení s právem ovládání."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Předvolba dovolené",
+        "description": "Použije se při spuštění dovolené tlačítkem. Nula hodin vypne automatické spuštění.",
+        "data": {
+          "holiday_hours": "Počet hodin do návratu",
+          "holiday_delta_c": "Útlum teploty (°C)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "quick_action_1": {
+        "name": "Akční tlačítko 1"
+      },
+      "quick_action_2": {
+        "name": "Akční tlačítko 2"
+      },
+      "quick_action_3": {
+        "name": "Akční tlačítko 3"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Heat4U je nedostupné. Zkuste to později."
+    },
+    "invalid_response": {
+      "message": "Heat4U vrátilo neočekávanou odpověď."
+    },
+    "request_rejected": {
+      "message": "Heat4U požadavek odmítlo. Zkontrolujte zařízení a oprávnění k jeho ovládání."
+    },
+    "unknown_result": {
+      "message": "Heat4U příkaz nepotvrdilo. Před opakováním zkontrolujte stav zařízení."
+    },
+    "reauth_required": {
+      "message": "Platnost relace Heat4U vypršela. Přihlaste se znovu v nastavení integrace."
+    },
+    "device_access_lost": {
+      "message": "Tento účet už nemůže ovládat vybrané zařízení."
+    },
+    "unavailable": {
+      "message": "Zařízení pro tuto operaci nehlásí podporu nebo potřebný stav."
+    },
+    "invalid_temperature": {
+      "message": "Teplota je mimo povolený rozsah nebo krok této operace."
+    },
+    "invalid_duration": {
+      "message": "Topný boost musí trvat 15 minut až 24 hodin po 15 minutách."
+    },
+    "boost_limit": {
+      "message": "Cílová teplota je pro dočasný boost příliš vzdálená od aktuální cílové teploty."
+    },
+    "holiday_preset_required": {
+      "message": "Nastavte délku dovolené v možnostech integrace nebo předejte datum návratu do akce Spustit operaci."
+    },
+    "invalid_holiday": {
+      "message": "Zadejte návrat v budoucnosti a útlum v rozsahu 0 až 15 °C."
+    },
+    "invalid_parameters": {
+      "message": "Doplňte parametry vybrané operace."
+    },
+    "hygiene_running": {
+      "message": "Antisepse už probíhá. Pro ukončení spusťte operaci Antisepse s vypnutou volbou Zapnuto."
+    },
+    "confirm_off": {
+      "message": "Toto tlačítko vypíná zařízení. Použijte akci Spustit tlačítko s potvrzením vypnutí."
+    },
+    "unknown_operation": {
+      "message": "Tato verze integrace danou operaci nepodporuje."
+    },
+    "invalid_profile": {
+      "message": "Heat4U vrátilo neplatný nebo nepodporovaný profil tlačítek."
+    },
+    "profile_changed": {
+      "message": "Nastavení tlačítka se v Heat4U změnilo. Zkontrolujte jeho aktuální nastavení a zkuste to znovu."
+    },
+    "entry_unavailable": {
+      "message": "Vybraný záznam integrace Heat4U není načten."
+    },
+    "hygiene_not_running": {
+      "message": "Zařízení nehlásí probíhající antisepsi."
+    },
+    "holiday_already_active": {
+      "message": "Dovolená už je aktivní. Před novým nastavením ji ukončete."
+    }
+  },
+  "selector": {
+    "operation": {
+      "options": {
+        "antiSepsis": "Antisepse",
+        "holiday": "Dovolená",
+        "fireplace": "Krbovky",
+        "heatingBoost": "Boost vytápění",
+        "dhwBoost": "Boost TUV",
+        "heatingSetpoint": "Cílová teplota I. okruhu",
+        "heatingCircuit2Setpoint": "Cílová teplota II. okruhu",
+        "dhwSetpoint": "Cílová teplota TUV",
+        "seasonEndTemp": "Teplota konce sezóny",
+        "powerOff": "Vypnout zařízení",
+        "operationMode": "Režim provozu",
+        "regulationMode": "Režim regulace",
+        "silentMode": "Tichý chod",
+        "winterSeasonEnabled": "Zimní režim",
+        "hdoDisableDhwHeating": "Blokace ohřevu TUV (HDO)",
+        "hdoDisableHeating": "Blokace vytápění (HDO)",
+        "hdoDisableBivalence": "Blokace bivalence (HDO)",
+        "acPower": "Zapnutí klimatizace",
+        "acSetpoint": "Cílová teplota klimatizace",
+        "acFanSpeed": "Rychlost ventilátoru klimatizace",
+        "acQuickCooling": "Rychlé chlazení",
+        "acEcoMode": "Úsporný režim klimatizace",
+        "acVerticalSwing": "Svislé natáčení lamely",
+        "acHorizontalSwing": "Vodorovné natáčení lamely"
+      }
+    }
+  },
+  "services": {
+    "run_button": {
+      "name": "Spustit tlačítko",
+      "description": "Spustí akci aktuálně uloženou na pozici tlačítka v Heat4U.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Zařízení",
+          "description": "Vyberte zařízení nastavené v integraci Heat4U."
+        },
+        "button": {
+          "name": "Pozice tlačítka",
+          "description": "Pozice 1–3 v nastavení Heat4U."
+        },
+        "confirm_off": {
+          "name": "Potvrdit vypnutí",
+          "description": "Dovolit aktuálnímu tlačítku vypnout zařízení."
+        }
+      }
+    },
+    "run_action": {
+      "name": "Spustit operaci",
+      "description": "Spustí operaci Heat4U se zadanými parametry.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Zařízení",
+          "description": "Vyberte zařízení nastavené v integraci Heat4U."
+        },
+        "operation": {
+          "name": "Operace",
+          "description": "Vyberte operaci Heat4U."
+        },
+        "enabled": {
+          "name": "Zapnuto",
+          "description": "Zapnutí nebo vypnutí funkce. U antisepsy a dovolené spuštění nebo ukončení."
+        },
+        "mode": {
+          "name": "Režim přepnutí",
+          "description": "Zapnutí, vypnutí nebo přepnutí krbovek či napájení klimatizace."
+        },
+        "value": {
+          "name": "Režim nebo rychlost",
+          "description": "Volba režimu provozu, regulace nebo rychlosti ventilátoru."
+        },
+        "temperature": {
+          "name": "Cílová teplota",
+          "description": "Teplota pro okruh, konec sezóny nebo boost."
+        },
+        "duration_minutes": {
+          "name": "Doba topného boostu",
+          "description": "Doba v minutách. Boost TUV trvá čtyři hodiny."
+        },
+        "return_at": {
+          "name": "Návrat z dovolené",
+          "description": "Kdy se vrátíte. Při vynechání se použije nastavení integrace."
+        },
+        "delta_c": {
+          "name": "Útlum na dovolené",
+          "description": "O kolik snížit cílovou teplotu vytápění během dovolené."
+        }
+      }
+    }
+  }
+}

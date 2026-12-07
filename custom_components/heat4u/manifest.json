@@ -1,0 +1,11 @@
+{
+  "domain": "heat4u",
+  "name": "Heat4U",
+  "codeowners": ["@paveto"],
+  "config_flow": true,
+  "documentation": "https://github.com/paveto/HA-heat4u",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/paveto/HA-heat4u/issues",
+  "version": "0.1.0"
+}

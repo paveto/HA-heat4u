@@ -1,0 +1,218 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Heat4U",
+        "data": {
+          "email": "Heat4U email",
+          "password": "Heat4U password"
+        }
+      },
+      "device": {
+        "title": "Select a device",
+        "data": {
+          "device_id": "Device"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew your Heat4U session",
+        "data": {
+          "email": "Heat4U email",
+          "password": "Heat4U password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid Heat4U credentials or unverified email.",
+      "cannot_connect": "Could not reach Heat4U. Try again later.",
+      "wrong_account": "Sign in with the original Heat4U account.",
+      "device_access_lost": "This account can no longer control the selected device."
+    },
+    "abort": {
+      "already_configured": "This Heat4U device is already configured.",
+      "no_devices": "The account has no paired devices with control access."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Holiday preset",
+        "description": "Used when starting holiday mode from a button. Set zero hours to disable automatic start.",
+        "data": {
+          "holiday_hours": "Hours until return",
+          "holiday_delta_c": "Temperature setback (°C)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "quick_action_1": {
+        "name": "Action button 1"
+      },
+      "quick_action_2": {
+        "name": "Action button 2"
+      },
+      "quick_action_3": {
+        "name": "Action button 3"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Could not reach Heat4U. Try again later."
+    },
+    "invalid_response": {
+      "message": "Heat4U returned an unexpected response."
+    },
+    "request_rejected": {
+      "message": "Heat4U rejected the request. Check the device and your access to it."
+    },
+    "unknown_result": {
+      "message": "Heat4U did not confirm the command. Check the device before retrying."
+    },
+    "reauth_required": {
+      "message": "The Heat4U session expired. Sign in again in the integration settings."
+    },
+    "device_access_lost": {
+      "message": "This account can no longer control the selected device."
+    },
+    "unavailable": {
+      "message": "The selected device does not report support or a usable state for this operation."
+    },
+    "invalid_temperature": {
+      "message": "The temperature is outside the range or step for this operation."
+    },
+    "invalid_duration": {
+      "message": "Heating boost must last 15 minutes to 24 hours, in 15-minute increments."
+    },
+    "boost_limit": {
+      "message": "The target is too far from the current setpoint for a temporary boost."
+    },
+    "holiday_preset_required": {
+      "message": "Set a holiday duration in integration options or pass a return date to Run action."
+    },
+    "invalid_holiday": {
+      "message": "Use a return date in the future and a temperature setback between 0 and 15 °C."
+    },
+    "invalid_parameters": {
+      "message": "Provide the required parameters for the selected operation."
+    },
+    "hygiene_running": {
+      "message": "A hygiene cycle is already running. To stop it, run the Hygiene action with Enabled turned off."
+    },
+    "confirm_off": {
+      "message": "This slot turns the device off. Use Run button with Confirm power off enabled."
+    },
+    "unknown_operation": {
+      "message": "This operation is not supported by this integration version."
+    },
+    "invalid_profile": {
+      "message": "Heat4U returned an invalid or unsupported button profile."
+    },
+    "profile_changed": {
+      "message": "The button was changed in Heat4U. Check its current settings and try again."
+    },
+    "entry_unavailable": {
+      "message": "The selected Heat4U integration entry is not loaded."
+    },
+    "hygiene_not_running": {
+      "message": "The device does not report an active hygiene cycle."
+    },
+    "holiday_already_active": {
+      "message": "Holiday mode is already active. End the current holiday before starting another."
+    }
+  },
+  "selector": {
+    "operation": {
+      "options": {
+        "antiSepsis": "Hygiene cycle",
+        "holiday": "Holiday mode",
+        "fireplace": "Fireplace mode",
+        "heatingBoost": "Heating boost",
+        "dhwBoost": "Hot water boost",
+        "heatingSetpoint": "Circuit I setpoint",
+        "heatingCircuit2Setpoint": "Circuit II setpoint",
+        "dhwSetpoint": "Hot water setpoint",
+        "seasonEndTemp": "Season end temperature",
+        "powerOff": "Turn device off",
+        "operationMode": "Operating mode",
+        "regulationMode": "Regulation mode",
+        "silentMode": "Quiet mode",
+        "winterSeasonEnabled": "Winter mode",
+        "hdoDisableDhwHeating": "Block hot water heating (HDO)",
+        "hdoDisableHeating": "Block space heating (HDO)",
+        "hdoDisableBivalence": "Block auxiliary heating (HDO)",
+        "acPower": "AC power",
+        "acSetpoint": "AC setpoint",
+        "acFanSpeed": "AC fan speed",
+        "acQuickCooling": "AC quick cooling",
+        "acEcoMode": "AC eco mode",
+        "acVerticalSwing": "AC vertical swing",
+        "acHorizontalSwing": "AC horizontal swing"
+      }
+    }
+  },
+  "services": {
+    "run_button": {
+      "name": "Run button",
+      "description": "Run the current Heat4U action saved at a button position.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Select the configured Heat4U device."
+        },
+        "button": {
+          "name": "Button position",
+          "description": "Position 1–3 in the Heat4U settings."
+        },
+        "confirm_off": {
+          "name": "Confirm power off",
+          "description": "Allow the current slot to turn the device off."
+        }
+      }
+    },
+    "run_action": {
+      "name": "Run operation",
+      "description": "Run a Heat4U operation with explicit parameters.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "Select the configured Heat4U device."
+        },
+        "operation": {
+          "name": "Operation",
+          "description": "Choose the Heat4U operation."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Set a switch on or off. For hygiene and holiday mode, use it to start or stop."
+        },
+        "mode": {
+          "name": "Switch mode",
+          "description": "Set fireplace mode or AC power to on, off, or toggle."
+        },
+        "value": {
+          "name": "Mode or speed",
+          "description": "Set an operating mode, regulation mode, or fan speed."
+        },
+        "temperature": {
+          "name": "Target temperature",
+          "description": "Temperature for a setpoint, season end, or boost."
+        },
+        "duration_minutes": {
+          "name": "Heating boost duration",
+          "description": "Duration in minutes. Hot water boost always lasts four hours."
+        },
+        "return_at": {
+          "name": "Holiday return",
+          "description": "When you plan to return. Omit to use the integration setting."
+        },
+        "delta_c": {
+          "name": "Holiday temperature setback",
+          "description": "How much to lower the heating setpoint during the holiday."
+        }
+      }
+    }
+  }
+}
